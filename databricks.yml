@@ -1,0 +1,68 @@
+# databricks.yml
+# Root configuration for the Databricks Cost Scheduler asset bundle.
+#
+# Deploy:  databricks bundle deploy -t dev
+# Run:     databricks bundle run schedule_apps -t dev
+#          databricks bundle run schedule_serving -t dev
+#
+# Authentication is taken from your Databricks CLI profile or the
+# DATABRICKS_HOST / DATABRICKS_TOKEN environment variables. No CI/CD
+# pipeline is required to deploy or run this bundle.
+bundle:
+  name: databricks-cost-scheduler
+
+# ---------------------------------------------------------------------------
+# Variables
+#
+# These have sensible defaults so the bundle deploys and runs out of the box.
+# Override any of them without editing this file, e.g.:
+#
+#   databricks bundle deploy -t dev \
+#     --var='endpoints_exceptions=[{"name":"my-model-endpoint","start":"10","end":"19","weekend":"False"}]'
+#
+# See configs/example.json for the schedule schema, and README.md for the
+# full list of override options.
+# ---------------------------------------------------------------------------
+variables:
+  apps_exceptions:
+    description: "JSON array of per-app schedule overrides (name, start hour, end hour, weekend)."
+    default: "[]"
+  endpoints_exceptions:
+    description: "JSON array of per-endpoint schedule overrides (name, start hour, end hour, weekend)."
+    default: "[]"
+  timezone:
+    description: "IANA timezone used for both the cron triggers and the schedule evaluation logic."
+    default: "UTC"
+  business_start_hour:
+    description: "Default start hour (0-23) applied to untracked resources."
+    default: "10"
+  business_end_hour:
+    description: "Default end hour (0-23) applied to untracked resources."
+    default: "19"
+
+include:
+  - resources/*.yml
+
+# ---------------------------------------------------------------------------
+# Targets
+#
+# dev  (default) -> development mode: resources are prefixed with your user
+#                   name and all schedules are paused automatically, so a
+#                   deploy never starts touching resources on its own. Trigger
+#                   runs manually with `databricks bundle run`.
+# prod           -> production mode: schedules run on their defined cron.
+# ---------------------------------------------------------------------------
+targets:
+  dev:
+    mode: development
+    default: true
+    # workspace:
+    #   host: https://<your-workspace>.azuredatabricks.net
+
+  prod:
+    mode: production
+    # workspace:
+    #   host: https://<your-workspace>.azuredatabricks.net
+    # Example of overriding a variable per target (uncomment and edit):
+    # variables:
+    #   endpoints_exceptions: '[{"name": "my-model-endpoint", "start": "10", "end": "19", "weekend": "False"}]'

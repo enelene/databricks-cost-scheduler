@@ -1,0 +1,36 @@
+# schedule_serving.job.yml
+# Job that scales model serving endpoints up/down on a schedule to save cost.
+resources:
+  jobs:
+    schedule_serving:
+      name: Schedule_Serving_${bundle.target}
+      job_clusters:
+        - job_cluster_key: serving_compute
+          new_cluster: ${var.serving_cluster_config}
+      tags:
+        project: databricks-cost-scheduler
+        managed_by: dab
+      tasks:
+        - task_key: run_global_serving_schedule
+          job_cluster_key: serving_compute
+          libraries:
+            - pypi:
+                package: databricks-sdk==0.64.0
+          notebook_task:
+            notebook_path: ../src/schedule_serving.py
+            source: WORKSPACE
+            base_parameters:
+              endpoints_exceptions: ${var.endpoints_exceptions}
+              timezone: ${var.timezone}
+              default_start: ${var.business_start_hour}
+              default_end: ${var.business_end_hour}
+      performance_target: STANDARD
+      # To get notified on failures, uncomment and set your address:
+      # email_notifications:
+      #   on_failure:
+      #     - you@example.com
+      schedule:
+        pause_status: UNPAUSED
+        # At HH:00:15 of every hour, every day.
+        quartz_cron_expression: 15 0 * * * ?
+        timezone_id: ${var.timezone}

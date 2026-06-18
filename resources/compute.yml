@@ -1,0 +1,49 @@
+# compute.yml
+# Job cluster definitions used by the scheduler jobs.
+#
+# These are small, single-node classic clusters. The scheduler workloads are
+# lightweight (they just list resources and issue start/stop API calls), so a
+# single node is more than enough. Adjust node_type_id / spark_version for
+# your cloud and Databricks runtime as needed.
+#
+# If your workspace enforces cluster policies, set `policy_id` to your policy.
+variables:
+  apps_cluster_config:
+    type: complex
+    default:
+      azure_attributes:
+        spot_bid_max_price: 100
+      node_type_id: Standard_DS3_v2
+      # policy_id: <your-cluster-policy-id>
+      spark_version: 15.4.x-scala2.12
+      data_security_mode: USER_ISOLATION
+      is_single_node: true
+      kind: CLASSIC_PREVIEW
+      runtime_engine: STANDARD
+      custom_tags:
+        project: databricks-cost-scheduler
+        managed_by: dab
+        ResourceClass: SingleNode
+      spark_conf:
+        "spark.databricks.cluster.profile": "singleNode"
+        "spark.master": "local[*, 4]"
+
+  serving_cluster_config:
+    type: complex
+    default:
+      azure_attributes:
+        spot_bid_max_price: 100
+      node_type_id: Standard_DS3_v2
+      # policy_id: <your-cluster-policy-id>
+      spark_version: 15.4.x-scala2.12
+      data_security_mode: SINGLE_USER
+      is_single_node: true
+      runtime_engine: STANDARD
+      kind: CLASSIC_PREVIEW
+      custom_tags:
+        project: databricks-cost-scheduler
+        managed_by: dab
+        ResourceClass: SingleNode
+      spark_conf:
+        "spark.databricks.cluster.profile": "singleNode"
+        "spark.master": "local[*, 4]"

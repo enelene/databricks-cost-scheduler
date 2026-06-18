@@ -1,0 +1,36 @@
+# schedule_apps.job.yml
+# Job that enforces start/stop schedules for Databricks Apps to save cost.
+resources:
+  jobs:
+    schedule_apps:
+      name: Schedule_Apps_${bundle.target}
+      job_clusters:
+        - job_cluster_key: app_compute
+          new_cluster: ${var.apps_cluster_config}
+      tasks:
+        - task_key: run_global_apps_schedule
+          job_cluster_key: app_compute
+          libraries:
+            - pypi:
+                package: databricks-sdk==0.64.0
+          notebook_task:
+            notebook_path: ../src/schedule_apps.py
+            source: WORKSPACE
+            base_parameters:
+              apps_exceptions: ${var.apps_exceptions}
+              timezone: ${var.timezone}
+              default_start: ${var.business_start_hour}
+              default_end: ${var.business_end_hour}
+      tags:
+        project: databricks-cost-scheduler
+        managed_by: dab
+      performance_target: PERFORMANCE_OPTIMIZED
+      # To get notified on failures, uncomment and set your address:
+      # email_notifications:
+      #   on_failure:
+      #     - you@example.com
+      schedule:
+        pause_status: UNPAUSED
+        # Top of every hour, Monday-Friday.
+        quartz_cron_expression: 0 0 * ? * MON-FRI
+        timezone_id: ${var.timezone}

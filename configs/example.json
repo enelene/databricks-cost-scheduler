@@ -1,0 +1,19 @@
+{
+  "_comment": "Schema reference for per-resource schedule overrides. Copy the values you need into the bundle variables 'apps_exceptions' / 'endpoints_exceptions' (see README.md). All values are strings. start/end are hours in 24h format; weekend is 'True' or 'False'.",
+  "apps_exceptions": [
+    {
+      "name": "my-dashboard-app",
+      "start": "9",
+      "end": "18",
+      "weekend": "False"
+    }
+  ],
+  "endpoints_exceptions": [
+    {
+      "name": "my-model-endpoint",
+      "start": "10",
+      "end": "19",
+      "weekend": "False"
+    }
+  ]
+}

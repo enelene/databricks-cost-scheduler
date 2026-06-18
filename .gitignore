@@ -1,0 +1,20 @@
+# Databricks Asset Bundle local state
+.databricks/
+*.lock
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local credentials — never commit these
+.databrickscfg
+*.env
+.env
